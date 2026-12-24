@@ -1,0 +1,31 @@
+name: Checks
+on:
+  push:
+    paths: ['programs/**', '.github/workflows/checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+# run_and_check.sh requires exactly one RESULT line in the whole output of a program, the line "RESULT ALL CHECKS PASSED",
+# and stops if the program ends with an error or if the word FAILED occurs.
+jobs:
+  programs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash -eo pipefail {0}
+        working-directory: programs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install numpy
+      - name: "Theorem 1, equations of the proof for all helicities up to 7/2, exact, control for photons"
+        run: ./run_and_check.sh python3 check_spinor.py
+      - name: "All local flows of order 1 and 2 on a flat slice, D = 4, exact, control for photons"
+        run: ./run_and_check.sh python3 check_all_flows.py
+      - name: "The defect on a flat slice, exact, with controls"
+        run: ./run_and_check.sh python3 check_flat_slice.py
+      - name: "Five dimensions and the Gauss-Bonnet example, exact, with controls"
+        run: ./run_and_check.sh python3 check_d5.py
